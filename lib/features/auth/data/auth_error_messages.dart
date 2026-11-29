@@ -80,6 +80,11 @@ AuthMessage authMessageFor(Object error) {
         'Apple sign-in failed. Check that Apple is enabled in Firebase and try again.',
         'تسجيل الدخول بـ Apple فشل. اتأكد إن Apple مفعّل في Firebase وجرّب تاني.',
       );
+    case 'google-sign-in-unavailable':
+      return const AuthMessage(
+        'Google sign-in works on Android, iOS and web only. Open the app in Chrome, or on your phone.',
+        'تسجيل الدخول بـ Google متاح على أندرويد وiOS والويب بس. افتح التطبيق في Chrome أو على الموبايل.',
+      );
     case 'apple-sign-in-unavailable':
       return const AuthMessage(
         'Apple sign-in works on iPhone, iPad and macOS only.',

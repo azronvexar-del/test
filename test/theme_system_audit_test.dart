@@ -232,7 +232,7 @@ void main() {
       expect(dir.textDirection, TextDirection.rtl);
 
       // Simulate full app restart with same SharedPreferences
-      await tester.pumpWidget(StyliQApp(prefs: prefs));
+      await tester.pumpWidget(StyliQApp(prefs: prefs, authRepository: MockAuthRepository()));
       await tester.pumpAndSettle();
 
       final restartedContext = tester.element(find.byType(SplashScreen));
@@ -331,7 +331,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(StyliQApp(prefs: prefs));
+      await tester.pumpWidget(StyliQApp(prefs: prefs, authRepository: MockAuthRepository()));
       await tester.pumpAndSettle();
 
       // Splash -> Welcome

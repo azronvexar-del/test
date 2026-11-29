@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -93,11 +94,35 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<AuthUser> signInWithGoogle() async {
+    // On the web the Firebase popup flow needs no extra client id: it uses the
+    // project's Google provider and the page's authorized domains.
+    if (kIsWeb) {
+      try {
+        final result = await _guard(
+          () => _auth.signInWithPopup(GoogleAuthProvider()),
+        );
+        final user = result.user;
+        if (user == null) throw const AuthFailure('no-current-user');
+        return _toAuthUser(user);
+      } catch (e) {
+        if (e is AuthFailure && e.code == 'cancelled') rethrow;
+        throw _socialFailure(
+          e,
+          'google-sign-in-failed',
+          'google-sign-in-unavailable',
+        );
+      }
+    }
+
     final GoogleSignInAccount? googleUser;
     try {
       googleUser = await _googleSignIn.signIn();
     } catch (e) {
-      throw _socialFailure(e, 'google-sign-in-failed');
+      throw _socialFailure(
+        e,
+        'google-sign-in-failed',
+        'google-sign-in-unavailable',
+      );
     }
     if (googleUser == null) throw const AuthFailure('cancelled');
 
@@ -126,7 +151,11 @@ class FirebaseAuthRepository implements AuthRepository {
         ],
       );
     } catch (e) {
-      throw _socialFailure(e, 'apple-sign-in-failed');
+      throw _socialFailure(
+        e,
+        'apple-sign-in-failed',
+        'apple-sign-in-unavailable',
+      );
     }
 
     final oauthCredential = OAuthProvider('apple.com').credential(
@@ -182,11 +211,17 @@ class FirebaseAuthRepository implements AuthRepository {
 
   /// Turns a Google/Apple platform exception into an [AuthFailure], keeping
   /// the "user closed the sheet" case silent.
-  AuthFailure _socialFailure(Object error, String fallbackCode) {
+  AuthFailure _socialFailure(
+    Object error,
+    String fallbackCode,
+    String unavailableCode,
+  ) {
     final text = error.toString().toLowerCase();
     if (text.contains('cancel')) return const AuthFailure('cancelled');
-    if (text.contains('not supported') || text.contains('unsupported')) {
-      return AuthFailure('apple-sign-in-unavailable', error.toString());
+    if (text.contains('not supported') ||
+        text.contains('unsupported') ||
+        text.contains('not available')) {
+      return AuthFailure(unavailableCode, error.toString());
     }
     return AuthFailure(fallbackCode, error.toString());
   }

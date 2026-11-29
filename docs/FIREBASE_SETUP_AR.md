@@ -28,6 +28,10 @@ https://console.firebase.google.com/project/styliq-c33aa/authentication/provider
   `localhost` في Authorized domains.
 - **Apple**: فعّله لو هتشتغل على iPhone/iPad/macOS بس (محتاج Apple Developer).
 
+ملاحظة: على الويب (Chrome) تسجيل الدخول بـ Google بيمشي بـ popup من Firebase
+نفسه، فمش محتاج تضيف client id في `web/index.html`. على Windows Desktop
+(تشغيل `-d windows`) مفيش Google sign-in، والتطبيق بيقولك كده صريح.
+
 ## 3) Google على Android: بصمة SHA-1
 
 Google sign-in على أندرويد مش بيشتغل غير لما تضيف بصمة الـ debug key:

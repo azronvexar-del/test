@@ -189,10 +189,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               children: [
                 Icon(Icons.schedule, size: 14, color: c.iconSecondary),
                 const SizedBox(width: 6),
-                Text(
-                  l10n.tr('Resend email in ', 'إعادة إرسال الإيميل خلال '),
-                  style: l10n.style(
-                      AppTextStyles.body.copyWith(color: c.textSecondary)),
+                Flexible(
+                  child: Text(
+                    l10n.tr('Resend email in ', 'إعادة إرسال الإيميل خلال '),
+                    style: l10n.style(
+                        AppTextStyles.body.copyWith(color: c.textSecondary)),
+                  ),
                 ),
                 Text(
                   _canResend

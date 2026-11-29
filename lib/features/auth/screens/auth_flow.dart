@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/locale/app_strings.dart';
 import '../cubit/auth_cubit.dart';
 
 /// Runs one auth action from a button and reacts to where it landed:
