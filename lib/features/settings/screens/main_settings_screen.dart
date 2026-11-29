@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:styliq/core/data/mock_profile.dart';
+import 'package:styliq/features/auth/screens/current_user.dart';
 import 'package:styliq/core/locale/app_strings.dart';
 import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
@@ -25,6 +25,7 @@ class MainSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n    = AppL10n.of(context);
     final c       = StyliQColors.of(context);
+    final user    = CurrentUser.of(context);
     final themeId = context.watch<ThemeCubit>().state;
     final themeName = switch (themeId) {
       StyliQThemeId.minimalBeige => l10n.tr('Minimal Beige', 'بيج هادئ'),
@@ -68,7 +69,7 @@ class MainSettingsScreen extends StatelessWidget {
                 CircleAvatar(
                   radius: 28,
                   backgroundColor: c.surface,
-                  backgroundImage: const AssetImage('assets/images/avatar.jpg'),
+                  backgroundImage: user.avatarImage,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -78,7 +79,7 @@ class MainSettingsScreen extends StatelessWidget {
                       Row(children: [
                         Flexible(
                           child: Text(
-                            MockProfile.name,
+                            user.name,
                             style: l10n.style(AppTextStyles.bodyStrong
                                 .copyWith(color: c.textPrimary)),
                             overflow: TextOverflow.ellipsis,
@@ -89,7 +90,7 @@ class MainSettingsScreen extends StatelessWidget {
                       ]),
                       const SizedBox(height: 2),
                       Text(
-                        MockProfile.email,
+                        user.email,
                         style: AppTextStyles.body
                             .copyWith(fontSize: 11, color: c.textSecondary),
                         overflow: TextOverflow.ellipsis,

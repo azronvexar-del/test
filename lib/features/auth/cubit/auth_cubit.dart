@@ -37,7 +37,11 @@ class AuthState extends Equatable {
 }
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit(this._repo) : super(const AuthState());
+  AuthCubit(AuthRepository repo)
+      : _repo = repo,
+        // Firebase restores the session on launch, so the profile screens
+        // already have the real account before anyone signs in again.
+        super(AuthState(user: repo.currentUser));
 
   final AuthRepository _repo;
 
@@ -56,6 +60,17 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signInWithApple() => _run(_repo.signInWithApple);
 
   Future<void> continueAsGuest() => _run(_repo.continueAsGuest, guest: true);
+
+  /// Renames the signed-in account (Edit Profile). Keeps the current status so
+  /// a guest stays a guest.
+  Future<void> updateDisplayName(String name) async {
+    try {
+      final user = await _repo.updateDisplayName(name.trim());
+      emit(AuthState(status: state.status, user: user));
+    } catch (e) {
+      _emitFailure(e);
+    }
+  }
 
   Future<void> sendPasswordReset(String email) async {
     emit(const AuthState(status: AuthStatus.submitting));

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/data/mock_profile.dart';
+import '../../auth/screens/current_user.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
@@ -37,6 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n    = AppL10n.of(context);
     final c       = StyliQColors.of(context);
+    final user    = CurrentUser.of(context);
     final themeId = context.watch<ThemeCubit>().state;
     final themeChip = switch (themeId) {
       StyliQThemeId.minimalBeige => l10n.tr('Minimal Beige', 'بيج هادئ'),
@@ -86,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       CircleAvatar(
                         radius: 42,
                         backgroundColor: c.surface,
-                        backgroundImage: const AssetImage('assets/images/avatar.jpg'),
+                        backgroundImage: user.avatarImage,
                       ),
                       PositionedDirectional(
                         end: 0,
@@ -114,19 +115,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          MockProfile.name,
+                          user.name,
                           style: l10n.style(AppTextStyles.headlineSerif
                               .copyWith(fontSize: 21, color: c.textPrimary)),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 5),
-                      Icon(Icons.verified, size: 16, color: c.accentStrong),
+                      if (!user.isGuest && user.isEmailVerified) ...[
+                        const SizedBox(width: 5),
+                        Icon(Icons.verified, size: 16, color: c.accentStrong),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    MockProfile.email,
+                    user.email,
                     style: AppTextStyles.body
                         .copyWith(fontSize: 12, color: c.textSecondary),
                   ),
@@ -145,7 +148,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             size: 13, color: c.chipText),
                         const SizedBox(width: 5),
                         Text(
-                          l10n.tr('ATELIER SALON MEMBER', 'عضو صالون الأتيليه'),
+                          user.isGuest
+                              ? l10n.tr('GUEST SESSION', 'جلسة ضيف')
+                              : l10n.tr(
+                                  'ATELIER SALON MEMBER',
+                                  'عضو صالون الأتيليه'),
                           style: l10n.caps
                               .copyWith(fontSize: 9.5, color: c.chipText),
                         ),

@@ -10,6 +10,7 @@ class AuthUser {
     this.displayName,
     this.isEmailVerified = false,
     this.isAnonymous = false,
+    this.photoUrl,
   });
 
   final String uid;
@@ -17,6 +18,9 @@ class AuthUser {
   final String? displayName;
   final bool isEmailVerified;
   final bool isAnonymous;
+
+  /// Provider photo (Google/Apple), when the account has one.
+  final String? photoUrl;
 
   /// True when the account still has to confirm its email address before the
   /// app lets it in. Anonymous (guest) sessions never need verification.
@@ -56,6 +60,9 @@ abstract class AuthRepository {
 
   /// Sends the Firebase password-reset email.
   Future<void> sendPasswordReset({required String email});
+
+  /// Renames the signed-in account and returns the refreshed user.
+  Future<AuthUser> updateDisplayName(String name);
 
   /// Re-sends the "verify your email" link to the signed-in account.
   Future<void> resendVerificationEmail();

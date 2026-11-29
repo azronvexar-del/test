@@ -1,6 +1,8 @@
-/// Mutable in-memory mock of the signed-in user's profile.
-/// UI-only demo state — the team replaces this with their auth/profile
-/// repository when real services are wired in.
+/// Demo values for the profile fields that have no backend yet.
+///
+/// Name, email and photo now come from the signed-in Firebase account (see
+/// `CurrentUser`); handle, phone, styling bias and city are still local
+/// placeholders until a profile service exists.
 class MockProfile {
   MockProfile._();
 

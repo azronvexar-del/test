@@ -119,7 +119,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        MockProfile.email,
+                        context.watch<AuthCubit>().state.user?.email ??
+                            MockProfile.email,
                         style: AppTextStyles.bodyStrong
                             .copyWith(color: c.textPrimary),
                         overflow: TextOverflow.ellipsis,

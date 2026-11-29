@@ -49,6 +49,21 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthUser> updateDisplayName(String name) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    final user = _user;
+    if (user == null) throw const AuthFailure('no-current-user');
+    return _user = AuthUser(
+      uid: user.uid,
+      email: user.email,
+      displayName: name,
+      isEmailVerified: user.isEmailVerified,
+      isAnonymous: user.isAnonymous,
+      photoUrl: user.photoUrl,
+    );
+  }
+
+  @override
   Future<void> resendVerificationEmail() async {
     await Future.delayed(const Duration(milliseconds: 100));
   }

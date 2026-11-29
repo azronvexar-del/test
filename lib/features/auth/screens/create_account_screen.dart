@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/data/mock_profile.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
@@ -249,12 +248,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             ),
                           );
                           return;
-                        }
-                        if (_name.text.trim().isNotEmpty) {
-                          MockProfile.name = _name.text.trim();
-                        }
-                        if (_email.text.trim().isNotEmpty) {
-                          MockProfile.email = _email.text.trim();
                         }
                         context.read<AuthCubit>().createAccount(
                               _name.text,

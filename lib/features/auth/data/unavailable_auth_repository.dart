@@ -34,6 +34,9 @@ class UnavailableAuthRepository implements AuthRepository {
       Future.error(_failure);
 
   @override
+  Future<AuthUser> updateDisplayName(String name) => Future.error(_failure);
+
+  @override
   Future<void> resendVerificationEmail() => Future.error(_failure);
 
   @override

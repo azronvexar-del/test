@@ -76,6 +76,15 @@ class FirebaseAuthRepository implements AuthRepository {
       );
 
   @override
+  Future<AuthUser> updateDisplayName(String name) async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AuthFailure('no-current-user');
+    await _guard(() => user.updateDisplayName(name.trim()));
+    await _guard(() => user.reload());
+    return _toAuthUser(_auth.currentUser ?? user);
+  }
+
+  @override
   Future<void> resendVerificationEmail() async {
     final user = _auth.currentUser;
     if (user == null) throw const AuthFailure('no-current-user');
@@ -195,6 +204,7 @@ class FirebaseAuthRepository implements AuthRepository {
         displayName: user.displayName,
         isEmailVerified: user.emailVerified,
         isAnonymous: user.isAnonymous,
+        photoUrl: user.photoURL,
       );
 
   Future<T> _guard<T>(Future<T> Function() action) async {

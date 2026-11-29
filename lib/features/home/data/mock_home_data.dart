@@ -32,8 +32,8 @@ class ScheduledEnsemble {
 class MockHomeRepository {
   const MockHomeRepository();
 
-  String greeting({bool isArabic = false}) =>
-      isArabic ? 'صباح الخير، أليكس' : 'Good Morning, Alex';
+  String greeting({bool isArabic = false, String name = 'Alex'}) =>
+      isArabic ? 'صباح الخير، $name' : 'Good Morning, $name';
   String weatherLine({bool isArabic = false}) => isArabic
       ? '١٨°م نسيم خريف لطيف • الكبسولة متزامنة'
       : '18°C Mild Autumn Breeze • Capsule Synced';

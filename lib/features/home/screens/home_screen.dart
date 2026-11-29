@@ -5,6 +5,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
+import '../../auth/screens/current_user.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../stylist/screens/ai_stylist_screen.dart';
 import '../../stylist/screens/choose_occasion_screen.dart';
@@ -25,6 +26,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final ar = l10n.isArabic;
+    final user = CurrentUser.of(context);
     final data = repository;
     final c    = StyliQColors.of(context);
     return Scaffold(
@@ -50,7 +52,10 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        data.greeting(isArabic: ar),
+                        data.greeting(
+                            isArabic: ar,
+                            name: user.name.split(' ').first,
+                          ),
                         style: l10n.style(AppTextStyles.headlineSerif.copyWith(
                             fontSize: 27, color: c.textPrimary)),
                       ),

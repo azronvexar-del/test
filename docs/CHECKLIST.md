@@ -24,7 +24,7 @@ docs/RUN_GUIDE_AR.md.
 | 9 | GuestMode | 30-714 | yes | yes | yes | partial | signs in anonymously with Firebase; AI row labeled Demo |
 | 10 | EmailVerification | 30-610 | yes | yes | yes | partial | verification-link flow (Firebase sends a link, not a code); resend + server check |
 | 11 | ForgotPassword | 30-520 | yes | yes | yes | partial | real Firebase password-reset email |
-| 12 | Home | 30-1023 | yes | yes | yes | partial | recaptured at 100% in 5 sections (docs/figma_reference/home_sections/); replacement hero/curated photos |
+| 12 | Home | 30-1023 | yes | yes | yes | partial | greeting uses the signed-in account name; recaptured at 100% in 5 sections (docs/figma_reference/home_sections/); replacement hero/curated photos |
 | 13 | NetworkError | 5-9929 | yes | yes | yes | partial | offline cache card with 3 archived photos; reconnect button; header on two rows for full title |
 | 14 | WardrobeFilter | 5-9632 | yes | yes | yes | partial | long frame; filter groups + palette grid; 4th active chip label Charcoal inferred from cut capture |
 | 15 | CameraPermission | 5-9511 | yes | yes | yes | partial | permission explanation rows; Allow/Not-Now buttons |
@@ -42,8 +42,8 @@ docs/RUN_GUIDE_AR.md.
 | 27 | ClothingDetails | 2-6890 | yes | yes | yes | partial | recaptured at 100% (clothing_details_sections/); hero photo is olive jacket replacement, copy matched to it |
 | 28 | OuterwearCategory | 2-6658 | yes | yes | yes | partial | recaptured at 100% (clothing_details_sections/); card copy matched to olive jacket + navy blazer photos |
 | 29 | Notifications | 2-6500 | yes | yes | yes | partial | recaptured at 100% (notifications_sections/); 4 cards + settings row; look preview copy matched to olive jacket photo |
-| 30 | Profile | 2-6240 | yes | yes | yes | partial | recaptured at 100% (profile_sections/); identity card, stats, Style DNA, preferences rows |
-| 31 | EditProfile | 2-6114 | yes | yes | yes | partial | recaptured at 100% (editprofile_sections/); form fields, bias segmented, location sync, save/cancel pop |
+| 30 | Profile | 2-6240 | yes | yes | yes | partial | name/email/photo from Firebase Auth (guest session labeled); recaptured at 100% (profile_sections/); identity card, stats, Style DNA, preferences rows |
+| 31 | EditProfile | 2-6114 | yes | yes | yes | partial | name saves to Firebase, email read-only; recaptured at 100% (editprofile_sections/); form fields, bias segmented, location sync, save/cancel pop |
 | 32 | MyStyleProfile | 2-5555 | yes | yes | yes | partial | recaptured at 100% (mystyle_sections/); moodboard is 2x2 collage of wardrobe assets |
 | 33 | LanguageSelection | 2-4322 | yes | yes | yes | partial | recaptured at 100% (language_sections/); cards wired to LocaleCubit toggle; Arabic preview renders RTL with Cairo fallback |
 

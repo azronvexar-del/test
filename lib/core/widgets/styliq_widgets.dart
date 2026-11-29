@@ -4,6 +4,7 @@ import '../theme/app_text_styles.dart';
 import '../theme/styliq_colors.dart';
 import '../locale/app_strings.dart';
 import '../locale/locale_cubit.dart';
+import '../../features/auth/screens/current_user.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // All shared widgets read colours from [StyliQColors.of(context)] so they
@@ -478,12 +479,13 @@ class AvatarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = StyliQColors.of(context);
+    final user = CurrentUser.of(context);
     return GestureDetector(
       onTap: () => _goToProfile(context),
       child: CircleAvatar(
         radius: radius,
         backgroundColor: c.surface,
-        backgroundImage: const AssetImage('assets/images/avatar.jpg'),
+        backgroundImage: user.avatarImage,
       ),
     );
   }

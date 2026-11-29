@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/data/mock_profile.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import '../../auth/cubit/auth_cubit.dart';
+import '../../auth/screens/auth_flow.dart';
 
 /// Edit Profile — Figma node 2-6114 (390 x 984 scroll content).
-/// Static mock form; no live services.
+/// Name and email come from the signed-in Firebase account; the handle, phone
+/// and styling bias are still local demo values.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -16,15 +20,21 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  late final TextEditingController _name =
-      TextEditingController(text: MockProfile.name);
+  late final TextEditingController _name;
   late final TextEditingController _handle =
       TextEditingController(text: MockProfile.handle);
-  late final TextEditingController _email =
-      TextEditingController(text: MockProfile.email);
+  late final TextEditingController _email;
   late final TextEditingController _phone =
       TextEditingController(text: MockProfile.phone);
   String _bias = MockProfile.bias;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = context.read<AuthCubit>().state.user;
+    _name = TextEditingController(text: user?.displayName ?? '');
+    _email = TextEditingController(text: user?.email ?? '');
+  }
 
   @override
   void dispose() {
@@ -35,15 +45,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  /// Save writes the edits into the mock profile; Cancel discards them.
-  void _save(AppL10n l10n) {
-    MockProfile.name =
-        _name.text.trim().isEmpty ? MockProfile.name : _name.text.trim();
+  /// Save renames the Firebase account and keeps the local demo fields;
+  /// Cancel discards them.
+  Future<void> _save(AppL10n l10n) async {
+    final cubit = context.read<AuthCubit>();
     MockProfile.handle = _handle.text.trim();
-    MockProfile.email =
-        _email.text.trim().isEmpty ? MockProfile.email : _email.text.trim();
     MockProfile.phone = _phone.text.trim();
     MockProfile.bias = _bias;
+
+    final name = _name.text.trim();
+    final current = cubit.state.user?.displayName ?? '';
+    if (name.isNotEmpty && name != current) {
+      await cubit.updateDisplayName(name);
+      if (!mounted) return;
+      if (cubit.state.status == AuthStatus.failure) {
+        showAuthFailure(context, cubit.state);
+        return;
+      }
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
           content:
@@ -56,6 +76,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final c    = StyliQColors.of(context);
+    final authUser = context.watch<AuthCubit>().state.user;
     final biasOptions = [
       ('Feminine', l10n.tr('Feminine', 'نسائي')),
       ('Masculine', l10n.tr('Masculine', 'رجالي')),
@@ -159,7 +180,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               label: l10n.tr('EMAIL ADDRESS', 'البريد الإلكتروني'),
               controller: _email,
               icon: Icons.mail_outline,
-              verified: true,
+              verified: authUser?.isEmailVerified ?? false,
+              enabled: false,
             ),
             const SizedBox(height: 12),
             _FieldBlock(
@@ -327,6 +349,7 @@ class _FieldBlock extends StatelessWidget {
     required this.icon,
     this.verified = false,
     this.optional = false,
+    this.enabled = true,
   });
 
   final String label;
@@ -334,6 +357,7 @@ class _FieldBlock extends StatelessWidget {
   final IconData icon;
   final bool verified;
   final bool optional;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -383,6 +407,7 @@ class _FieldBlock extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
+                  enabled: enabled,
                   style: l10n.style(AppTextStyles.bodyStrong.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
