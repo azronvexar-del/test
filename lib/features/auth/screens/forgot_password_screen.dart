@@ -5,6 +5,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
+import 'auth_flow.dart';
 
 /// Forgot / Reset Password (Figma: Forgot Password Screen, node 30-520).
 class ForgotPasswordScreen extends StatefulWidget {
@@ -141,24 +142,30 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            BlocBuilder<AuthCubit, AuthState>(
+            BlocConsumer<AuthCubit, AuthState>(
+              listener: (context, state) {
+                if (state.status == AuthStatus.resetSent) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.tr(
+                        'Reset link sent. Check your inbox (and the spam folder).',
+                        'تم إرسال رابط الاستعادة. تفقد بريدك (ومجلد الرسائل غير المرغوبة).',
+                      )),
+                    ),
+                  );
+                } else if (state.status == AuthStatus.failure) {
+                  showAuthFailure(context, state);
+                }
+              },
               builder: (context, state) => PillButton(
                 label: state.status == AuthStatus.submitting
                     ? l10n.tr('Sending…', 'جارٍ الإرسال…')
                     : l10n.tr('Send Reset Link', 'إرسال رابط الاستعادة'),
                 showArrow: true,
                 onPressed: state.status != AuthStatus.submitting
-                    ? () {
-                        context.read<AuthCubit>().sendPasswordReset(_email.text);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.tr(
-                              'Reset link sent (mock). Check your inbox.',
-                              'تم إرسال رابط الاستعادة (تجريبي). تفقد بريدك.',
-                            )),
-                          ),
-                        );
-                      }
+                    ? () => context
+                        .read<AuthCubit>()
+                        .sendPasswordReset(_email.text)
                     : null,
               ),
             ),

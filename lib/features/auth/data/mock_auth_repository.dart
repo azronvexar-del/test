@@ -1,27 +1,103 @@
 import '../domain/auth_repository.dart';
 
-/// Mock implementation: no network, no Firebase. Simulates latency and
-/// accepts any well-formed input so the UI flow can be exercised end to end.
+/// In-memory double used by widget tests (and offline demos).
+///
+/// The app itself talks to Firebase through `FirebaseAuthRepository`; this
+/// class never touches the network and accepts any well-formed input, so the
+/// UI flow can be exercised without a Firebase project.
 class MockAuthRepository implements AuthRepository {
-  @override
-  Future<void> signIn({required String email, required String password}) =>
-      Future.delayed(const Duration(milliseconds: 900));
+  AuthUser? _user;
 
   @override
-  Future<void> createAccount({required String name, required String email, required String password}) =>
-      Future.delayed(const Duration(milliseconds: 900));
+  AuthUser? get currentUser => _user;
 
   @override
-  Future<void> sendPasswordReset({required String email}) =>
-      Future.delayed(const Duration(milliseconds: 800));
+  Stream<AuthUser?> authStateChanges() => Stream<AuthUser?>.value(_user);
 
   @override
-  Future<void> verifyEmailCode({required String code}) =>
-      Future.delayed(const Duration(milliseconds: 800));
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _user = AuthUser(
+      uid: 'mock-uid',
+      email: email,
+      displayName: 'Alexandra',
+      isEmailVerified: true,
+    );
+  }
 
   @override
-  Future<void> continueAsGuest() => Future.delayed(const Duration(milliseconds: 400));
+  Future<AuthUser> createAccount({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _user = AuthUser(
+      uid: 'mock-uid',
+      email: email,
+      displayName: name,
+      isEmailVerified: false,
+    );
+  }
 
   @override
-  Future<void> signOut() => Future.delayed(const Duration(milliseconds: 300));
+  Future<void> sendPasswordReset({required String email}) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+  }
+
+  @override
+  Future<void> resendVerificationEmail() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+  }
+
+  @override
+  Future<AuthUser> reloadUser() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    final user = _user;
+    if (user == null) throw const AuthFailure('no-current-user');
+    return _user = AuthUser(
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      isEmailVerified: true,
+      isAnonymous: user.isAnonymous,
+    );
+  }
+
+  @override
+  Future<AuthUser> signInWithGoogle() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _user = const AuthUser(
+      uid: 'mock-google-uid',
+      email: 'alexandra@gmail.com',
+      displayName: 'Alexandra',
+      isEmailVerified: true,
+    );
+  }
+
+  @override
+  Future<AuthUser> signInWithApple() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _user = const AuthUser(
+      uid: 'mock-apple-uid',
+      email: 'alexandra@privaterelay.appleid.com',
+      displayName: 'Alexandra',
+      isEmailVerified: true,
+    );
+  }
+
+  @override
+  Future<AuthUser> continueAsGuest() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _user = const AuthUser(uid: 'mock-guest-uid', isAnonymous: true);
+  }
+
+  @override
+  Future<void> signOut() async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    _user = null;
+  }
 }

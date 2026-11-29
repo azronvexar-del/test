@@ -6,6 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
+import 'auth_flow.dart';
 
 /// Create Account (Figma: Create Account Screen, node 30-393).
 class CreateAccountScreen extends StatefulWidget {
@@ -221,8 +222,13 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             const SizedBox(height: 20),
             BlocConsumer<AuthCubit, AuthState>(
               listener: (context, state) {
-                if (state.status == AuthStatus.authenticated) {
+                if (state.status == AuthStatus.verificationRequired) {
                   Navigator.of(context).pushNamed('/verify-email');
+                } else if (state.status == AuthStatus.authenticated) {
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil('/home', (r) => false);
+                } else if (state.status == AuthStatus.failure) {
+                  showAuthFailure(context, state);
                 }
               },
               builder: (context, state) => PillButton(
@@ -279,16 +285,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   'Continue with Google', 'المتابعة باستخدام Google'),
               variant: PillVariant.white,
               leading: Icon(Icons.g_mobiledata, size: 26, color: c.textPrimary),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.tr(
-                      'Google sign-in — connect Firebase to enable.',
-                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
-                    )),
-                  ),
-                );
-              },
+              onPressed: () =>
+                  runAuthAction(context, (c) => c.signInWithGoogle()),
+            ),
+            const SizedBox(height: 12),
+            PillButton(
+              label: l10n.tr('Continue with Apple', 'المتابعة باستخدام Apple'),
+              variant: PillVariant.white,
+              leading: Icon(Icons.apple, size: 24, color: c.textPrimary),
+              onPressed: () => runAuthAction(context, (c) => c.signInWithApple()),
             ),
             const SizedBox(height: 20),
             Row(

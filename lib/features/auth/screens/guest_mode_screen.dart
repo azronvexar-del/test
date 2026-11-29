@@ -5,6 +5,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
+import 'auth_flow.dart';
 
 /// Guest Mode (Figma: Guest Mode Screen, node 30-714).
 class GuestModeScreen extends StatelessWidget {
@@ -170,6 +171,8 @@ class GuestModeScreen extends StatelessWidget {
                 if (state.status == AuthStatus.guest) {
                   Navigator.of(context)
                       .pushNamedAndRemoveUntil('/home', (r) => false);
+                } else if (state.status == AuthStatus.failure) {
+                  showAuthFailure(context, state);
                 }
               },
               builder: (context, state) => PillButton(

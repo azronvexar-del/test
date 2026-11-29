@@ -8,6 +8,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
 import '../cubit/auth_cubit.dart';
+import 'auth_flow.dart';
 
 /// Email Verification (Figma: Email Verification Screen, node 30-610).
 class EmailVerificationScreen extends StatefulWidget {
@@ -19,13 +20,9 @@ class EmailVerificationScreen extends StatefulWidget {
 }
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
-  final _digits = List.generate(6, (_) => TextEditingController());
-  final _focus  = List.generate(6, (_) => FocusNode());
   int _resendSeconds = 48;
   bool _canResend = false;
   Timer? _timer;
-
-  String get _code => _digits.map((d) => d.text).join();
 
   @override
   void initState() {
@@ -58,25 +55,22 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       _canResend = false;
     });
     _startCountdown();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.tr(
-          'Verification code re-sent (mock).',
-          'تمت إعادة إرسال رمز التحقق (تجريبي).',
-        )),
-      ),
-    );
+    context.read<AuthCubit>().resendVerificationEmail().then((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.tr(
+            'Verification email sent again.',
+            'تم إرسال إيميل التحقق مرة أخرى.',
+          )),
+        ),
+      );
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    for (final d in _digits) {
-      d.dispose();
-    }
-    for (final f in _focus) {
-      f.dispose();
-    }
     super.dispose();
   }
 
@@ -104,8 +98,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             const SizedBox(height: 10),
             Text(
               l10n.tr(
-                'We have sent a 6-digit verification code to your email address:',
-                'أرسلنا رمز تحقق مكوناً من ٦ أرقام إلى بريدك الإلكتروني:',
+                'We have sent a verification link to your email address:',
+                'أرسلنا رابط تحقق إلى بريدك الإلكتروني:',
               ),
               textAlign: TextAlign.center,
               style: l10n
@@ -145,51 +139,29 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(6, (i) {
-                  final filled = _digits[i].text.isNotEmpty;
-                  return Container(
-                    width: 48,
-                    height: 58,
-                    margin: EdgeInsets.only(right: i < 5 ? 8 : 0),
-                    decoration: BoxDecoration(
-                      color: filled ? c.surface : c.card,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: filled ? c.accentStrong : c.border,
-                      ),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 18, vertical: 18),
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: c.border),
+              ),
+              child: Column(
+                children: [
+                  Icon(Icons.mark_email_read_outlined,
+                      size: 26, color: c.accentStrong),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.tr(
+                      'Open the link in that email, then tap the button below. Nothing arrived? Check the spam folder.',
+                      'افتح اللينك اللي في الإيميل، وبعدين اضغط الزرار اللي تحت. مفيش إيميل؟ بص في مجلد الرسائل غير المرغوبة.',
                     ),
-                    child: TextField(
-                      controller: _digits[i],
-                      focusNode: _focus[i],
-                      textAlign: TextAlign.center,
-                      maxLength: 1,
-                      keyboardType: TextInputType.number,
-                      style: AppTextStyles.headlineSerif
-                          .copyWith(color: c.textPrimary),
-                      decoration: const InputDecoration(
-                        counterText: '',
-                        filled: false,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                      onChanged: (v) {
-                        setState(() {});
-                        if (v.isNotEmpty && i < 5) {
-                          _focus[i + 1].requestFocus();
-                        }
-                        if (v.isEmpty && i > 0) {
-                          _focus[i - 1].requestFocus();
-                        }
-                      },
-                    ),
-                  );
-                }),
+                    textAlign: TextAlign.center,
+                    style: l10n.style(
+                        AppTextStyles.body.copyWith(color: c.textSecondary)),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -202,8 +174,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 Flexible(
                   child: Text(
                     l10n.tr(
-                      'Encrypted verification token sent via Atelier Vault',
-                      'تم إرسال رمز تحقق مشفر عبر خزنة الأتيليه',
+                      'Verification link sent by Firebase Auth',
+                      'تم إرسال رابط التحقق عبر Firebase Auth',
                     ),
                     style: l10n.style(
                         AppTextStyles.body.copyWith(color: c.textSecondary)),
@@ -218,7 +190,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 Icon(Icons.schedule, size: 14, color: c.iconSecondary),
                 const SizedBox(width: 6),
                 Text(
-                  l10n.tr('Resend code in ', 'إعادة الإرسال خلال '),
+                  l10n.tr('Resend email in ', 'إعادة إرسال الإيميل خلال '),
                   style: l10n.style(
                       AppTextStyles.body.copyWith(color: c.textSecondary)),
                 ),
@@ -236,7 +208,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               child: GestureDetector(
                 onTap: _canResend ? () => _resend(l10n) : null,
                 child: Text(
-                  l10n.tr('Resend Code', 'إعادة إرسال الرمز'),
+                  l10n.tr('Resend Email', 'إعادة إرسال الإيميل'),
                   style: l10n.style(AppTextStyles.link.copyWith(
                     color: _canResend ? c.accentStrong : c.textSecondary,
                     decoration: TextDecoration.none,
@@ -250,15 +222,17 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 if (state.status == AuthStatus.authenticated) {
                   Navigator.of(context)
                       .pushNamedAndRemoveUntil('/home', (r) => false);
+                } else if (state.status == AuthStatus.failure) {
+                  showAuthFailure(context, state);
                 }
               },
               builder: (context, state) => PillButton(
                 label: state.status == AuthStatus.submitting
-                    ? l10n.tr('Verifying…', 'جارٍ التحقق…')
-                    : l10n.tr('Verify & Continue', 'تحقّق وتابع'),
+                    ? l10n.tr('Checking…', 'جارٍ التحقق…')
+                    : l10n.tr('I have verified - Continue', 'تحققت - تابع'),
                 showArrow: true,
                 onPressed: state.status != AuthStatus.submitting
-                    ? () => context.read<AuthCubit>().verifyEmailCode(_code)
+                    ? () => context.read<AuthCubit>().checkEmailVerified()
                     : null,
               ),
             ),

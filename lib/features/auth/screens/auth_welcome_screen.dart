@@ -3,6 +3,7 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/styliq_colors.dart';
 import '../../../core/widgets/styliq_widgets.dart';
+import 'auth_flow.dart';
 
 /// Authentication Welcome (Figma: Authentication Welcome, node 30-923).
 class AuthWelcomeScreen extends StatelessWidget {
@@ -88,16 +89,15 @@ class AuthWelcomeScreen extends StatelessWidget {
                   'Continue with Google', 'المتابعة باستخدام Google'),
               variant: PillVariant.white,
               leading: Icon(Icons.g_mobiledata, size: 26, color: c.textPrimary),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.tr(
-                      'Google sign-in — connect Firebase to enable.',
-                      'تسجيل الدخول عبر Google — اربط Firebase للتفعيل.',
-                    )),
-                  ),
-                );
-              },
+              onPressed: () =>
+                  runAuthAction(context, (c) => c.signInWithGoogle()),
+            ),
+            const SizedBox(height: 12),
+            PillButton(
+              label: l10n.tr('Continue with Apple', 'المتابعة باستخدام Apple'),
+              variant: PillVariant.white,
+              leading: Icon(Icons.apple, size: 24, color: c.textPrimary),
+              onPressed: () => runAuthAction(context, (c) => c.signInWithApple()),
             ),
             const SizedBox(height: 12),
             PillButton(

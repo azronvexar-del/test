@@ -19,11 +19,11 @@ docs/RUN_GUIDE_AR.md.
 | 4 | Onboarding-AIStylist | 2-5181 | yes | yes | yes | partial | PageView step 3 of 3 |
 | 5 | Welcome | 30-219 | yes | yes | yes | partial | hero uses replacement Unsplash photo |
 | 6 | AuthenticationWelcome | 30-923 | yes | yes | yes | partial | scrolls; bottom terms reachable |
-| 7 | CreateAccount | 30-393 | yes | yes | yes | partial | strength meter + validation on mock cubit |
-| 8 | Login | 30-829 | yes | yes | yes | partial | mock auth cubit, validation |
-| 9 | GuestMode | 30-714 | yes | yes | yes | partial | AI row labeled Demo, no working-AI claim |
-| 10 | EmailVerification | 30-610 | yes | yes | yes | partial | 6-box code entry, mock verify |
-| 11 | ForgotPassword | 30-520 | yes | yes | yes | partial | mock send link |
+| 7 | CreateAccount | 30-393 | yes | yes | yes | partial | strength meter + validation; creates a real Firebase account and sends the verification email |
+| 8 | Login | 30-829 | yes | yes | yes | partial | Firebase Auth email/password + Google/Apple, validation |
+| 9 | GuestMode | 30-714 | yes | yes | yes | partial | signs in anonymously with Firebase; AI row labeled Demo |
+| 10 | EmailVerification | 30-610 | yes | yes | yes | partial | verification-link flow (Firebase sends a link, not a code); resend + server check |
+| 11 | ForgotPassword | 30-520 | yes | yes | yes | partial | real Firebase password-reset email |
 | 12 | Home | 30-1023 | yes | yes | yes | partial | recaptured at 100% in 5 sections (docs/figma_reference/home_sections/); replacement hero/curated photos |
 | 13 | NetworkError | 5-9929 | yes | yes | yes | partial | offline cache card with 3 archived photos; reconnect button; header on two rows for full title |
 | 14 | WardrobeFilter | 5-9632 | yes | yes | yes | partial | long frame; filter groups + palette grid; 4th active chip label Charcoal inferred from cut capture |

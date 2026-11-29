@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -8,7 +9,9 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'core/widgets/styliq_widgets.dart';
 import 'features/auth/cubit/auth_cubit.dart';
-import 'features/auth/data/mock_auth_repository.dart';
+import 'features/auth/data/firebase_auth_repository.dart';
+import 'features/auth/data/unavailable_auth_repository.dart';
+import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/screens/auth_welcome_screen.dart';
 import 'features/auth/screens/create_account_screen.dart';
 import 'features/auth/screens/email_verification_screen.dart';
@@ -20,23 +23,40 @@ import 'features/entry/screens/splash_screen.dart';
 import 'features/entry/screens/welcome_screen.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-);
+  final authRepository = await _buildAuthRepository();
   final prefs = await SharedPreferences.getInstance();
   registerProfileScreenFactory(() => const ProfileScreen());
-  runApp(StyliQApp(prefs: prefs));
+  runApp(StyliQApp(prefs: prefs, authRepository: authRepository));
+}
 
+/// Real Firebase Auth when the Firebase project is configured, otherwise a
+/// stand-in that reports exactly what is missing (see
+/// `UnavailableAuthRepository`) instead of crashing the app at launch.
+Future<AuthRepository> _buildAuthRepository() async {
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    return FirebaseAuthRepository();
+  } catch (error) {
+    debugPrint('Firebase is not configured: $error');
+    return UnavailableAuthRepository(error.toString());
+  }
 }
 
 class StyliQApp extends StatelessWidget {
-  const StyliQApp({super.key, required this.prefs});
+  const StyliQApp({
+    super.key,
+    required this.prefs,
+    required this.authRepository,
+  });
+
   final SharedPreferences prefs;
+  final AuthRepository authRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +64,7 @@ class StyliQApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => LocaleCubit(prefs)),
         BlocProvider(create: (_) => ThemeCubit(prefs)),
-        BlocProvider(create: (_) => AuthCubit(MockAuthRepository())),
+        BlocProvider(create: (_) => AuthCubit(authRepository)),
       ],
       child: const _AppView(),
     );

@@ -6,6 +6,7 @@ import 'package:styliq/core/theme/app_text_styles.dart';
 import 'package:styliq/core/theme/styliq_colors.dart';
 import 'package:styliq/core/theme/theme_cubit.dart';
 import 'package:styliq/core/widgets/styliq_widgets.dart';
+import 'package:styliq/features/auth/cubit/auth_cubit.dart';
 import 'package:styliq/features/notifications/screens/notifications_screen.dart';
 import 'package:styliq/features/profile/screens/edit_profile_screen.dart';
 import 'package:styliq/features/profile/screens/language_selection_screen.dart';
@@ -332,6 +333,7 @@ class _ActionRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (actionKey == 'logout') {
+          context.read<AuthCubit>().signOut();
           Navigator.of(context)
               .pushNamedAndRemoveUntil('/login', (route) => false);
         } else if (actionKey == 'delete') {
